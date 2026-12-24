@@ -1,0 +1,86 @@
+name: iOS
+# 검사 셋(규칙 시험, 화면 촬영, 진짜 키보드 입력)과 설치 파일을 함께 돌리고, main 이면 모두 통과한 뒤 릴리스에 올린다.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 애플칩 맥(macos-latest)은 빈 자리가 없어 15분쯤 기다리다 취소되는 일이 잦다. 시뮬레이터를 쓰지 않는 둘은 바로 배정되는 인텔 맥에서 돌린다.
+          - { name: core, mac: macos-26-intel, run: "mkdir -p build; s=0; (cd Core && swift test) > build/core.log 2>&1 || s=$?; tail -40 build/core.log; exit $s" }
+          - { name: ipa, mac: macos-26-intel, run: "tools/ipa.sh 0.1.${{ github.run_number }} ${{ github.run_number }}" }
+          - { name: shots, mac: macos-latest, run: tools/shots.sh }
+          - { name: keyboard, mac: macos-latest, run: tools/uitest.sh }
+          # 어느 맥이 나은지 재 보는 동안만 둔다.
+          - { name: shots-intel, mac: macos-26-intel, run: tools/shots.sh }
+          - { name: keyboard-intel, mac: macos-26-intel, run: tools/uitest.sh }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ios-${{ matrix.name }}
+          path: |
+            shots
+            build/*.log
+            build/ipa/build.log
+            Jjal.ipa
+          retention-days: 14
+  # 클라우드에서 도는 Claude Code 는 검사 결과 파일이 있는 주소에 닿지 못할 수 있다. 화면과 기록을 screens 가지에 올려 git 으로 받게 한다.
+  screens:
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: got
+      - name: screens 가지에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd got
+          find . -name Jjal.ipa -delete
+          git init -q -b screens
+          git add -A
+          git -c user.name=github-actions -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit -qm "검사 ${{ github.run_number }}, ${{ github.event.pull_request.head.sha }}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" screens
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ios-ipa
+          path: got
+      - name: 릴리스에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTE: ${{ github.event.head_commit.message || '직접 실행' }}
+        run: |
+          mv "$(find got -name Jjal.ipa | head -1)" Jjal.ipa
+          python3 tools/source.py "0.1.${{ github.run_number }}" "${{ github.run_number }}" "$GITHUB_REPOSITORY" "$NOTE"
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "최신 설치 파일" --notes "서명하기 전의 앱 파일. 설치 방법은 README" --prerelease --target "$GITHUB_SHA"
+          gh release upload latest Jjal.ipa source.json --clobber
