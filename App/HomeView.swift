@@ -42,7 +42,7 @@ struct HomeView: View {
             .onChange(of: phase) { _, p in if p == .active { lib.reload() } }
             .sheet(item: $fresh) { f in FreshView(fresh: f) }
             .sheet(item: $opened) { i in DetailView(id: i.id) }
-            .sheet(isPresented: $settings) { SettingsView() }
+            .sheet(isPresented: $settings, onDismiss: lib.reload) { SettingsView() }
             .overlay { if importing { ProgressView("가져오는 중").padding(24).background(.white, in: RoundedRectangle(cornerRadius: 14)).shadow(radius: 12) } }
             .alert("알림", isPresented: .init(get: { lib.alert != nil }, set: { if !$0 { lib.alert = nil } })) {
                 Button("확인") {}

@@ -1,7 +1,7 @@
 # 움짤 키보드, 이어 만드는 규칙
 
 - `Core/` = 규칙과 자료(한글 조합, 보관함, KLIPY, 공용 저장소 찾기). `Shared/` = 세 화면이 함께 쓰는 화면. `App/` 본체 앱, `Keyboard/` 키보드, `Messages/` iMessage 화면.
-- 확인: `(cd Core && swift test)`, `tools/shots.sh`(견본 화면 촬영), `tools/uitest.sh`(진짜 키보드 입력), `tools/ipa.sh`(설치 파일). GitHub 에서도 같은 일을 한다.
+- 확인: `(cd Core && swift test)`, `tools/shots.sh`(견본 화면 촬영), `tools/uitest.sh`(가져오기, 키보드 켜기, 입력, 복사, iMessage 삽입을 시뮬레이터에서 그대로), `tools/ipa.sh`(설치 파일). GitHub 에서도 같은 일을 한다.
 - 설치 파일은 `tools/ipa.sh` 로만 만든다. 임시 서명으로 공용 저장소 권한을 적어 두지 않으면 폰에서 키보드가 보관함을 못 읽는다.
 - 공용 저장소 이름은 서명할 때 뒤에 팀 번호가 붙는다. 이름을 직접 쓰지 말고 `Box.find()` 를 쓴다.
 - `library.json` 은 본체 앱만 쓴다. 키보드와 iMessage 는 `usage-*.json` 에만 적는다.
