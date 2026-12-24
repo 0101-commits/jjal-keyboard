@@ -5,6 +5,9 @@ public struct KlipyGif: Identifiable, Equatable {
     public let title: String
     public let preview: URL
     public let full: URL
+    public init(id: String, title: String, preview: URL, full: URL) {
+        (self.id, self.title, self.preview, self.full) = (id, title, preview, full)
+    }
 }
 
 public enum KlipyError: Error, Equatable, LocalizedError {

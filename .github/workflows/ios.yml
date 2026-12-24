@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: core, run: "cd Core && swift test 2>&1 | tail -40; exit ${PIPESTATUS[0]}" }
+          - { name: core, run: "mkdir -p build; s=0; (cd Core && swift test) > build/core.log 2>&1 || s=$?; tail -40 build/core.log; exit $s" }
           - { name: shots, run: tools/shots.sh }
           - { name: keyboard, run: tools/uitest.sh }
           - { name: ipa, run: "tools/ipa.sh 0.1.${{ github.run_number }} ${{ github.run_number }}" }
@@ -29,7 +29,7 @@ jobs:
       - name: ${{ matrix.name }}
         run: ${{ matrix.run }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always() && matrix.name != 'core'
+        if: always()
         with:
           name: ios-${{ matrix.name }}
           path: |
@@ -38,6 +38,27 @@ jobs:
             build/ipa/build.log
             Jjal.ipa
           retention-days: 14
+  # 클라우드에서 도는 Claude Code 는 검사 결과 파일이 있는 주소에 닿지 못할 수 있다. 화면과 기록을 screens 가지에 올려 git 으로 받게 한다.
+  screens:
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: got
+      - name: screens 가지에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd got
+          find . -name Jjal.ipa -delete
+          git init -q -b screens
+          git add -A
+          git -c user.name=github-actions -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit -qm "검사 ${{ github.run_number }}, ${{ github.event.pull_request.head.sha }}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" screens
   release:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: check
