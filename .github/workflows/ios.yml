@@ -17,13 +17,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: core, run: "mkdir -p build; s=0; (cd Core && swift test) > build/core.log 2>&1 || s=$?; tail -40 build/core.log; exit $s" }
-          - { name: shots, run: tools/shots.sh }
-          - { name: keyboard, run: tools/uitest.sh }
-          - { name: ipa, run: "tools/ipa.sh 0.1.${{ github.run_number }} ${{ github.run_number }}" }
+          # 애플칩 맥(macos-latest)은 빈 자리가 없어 15분쯤 기다리다 취소되는 일이 잦다. 시뮬레이터를 쓰지 않는 둘은 바로 배정되는 인텔 맥에서 돌린다.
+          - { name: core, mac: macos-26-intel, run: "mkdir -p build; s=0; (cd Core && swift test) > build/core.log 2>&1 || s=$?; tail -40 build/core.log; exit $s" }
+          - { name: ipa, mac: macos-26-intel, run: "tools/ipa.sh 0.1.${{ github.run_number }} ${{ github.run_number }}" }
+          - { name: shots, mac: macos-latest, run: tools/shots.sh }
+          - { name: keyboard, mac: macos-latest, run: tools/uitest.sh }
+          # 어느 맥이 나은지 재 보는 동안만 둔다.
+          - { name: shots-intel, mac: macos-26-intel, run: tools/shots.sh }
+          - { name: keyboard-intel, mac: macos-26-intel, run: tools/uitest.sh }
     name: ${{ matrix.name }}
-    runs-on: macos-latest
-    timeout-minutes: 40
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: ${{ matrix.name }}

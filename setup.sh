@@ -8,8 +8,14 @@ if ! xcodebuild -version >/dev/null 2>&1; then
   exit 1
 fi
 if ! command -v xcodegen >/dev/null; then
-  if ! command -v brew >/dev/null; then echo "Homebrew 가 없습니다. https://brew.sh 의 한 줄로 설치한 뒤 다시 실행하세요."; exit 1; fi
-  brew install xcodegen
+  # 완성된 파일을 받아 쓴다. Homebrew 는 인텔 맥에서 10분 넘게 직접 만든다.
+  if [ ! -x build/xcodegen/bin/xcodegen ]; then
+    mkdir -p build
+    curl -sSfL --retry 3 -o build/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+    echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  build/xcodegen.zip" | shasum -a 256 -c -
+    unzip -qo build/xcodegen.zip -d build
+  fi
+  PATH="$PWD/build/xcodegen/bin:$PATH"
 fi
 if [ ! -f Config/Local.xcconfig ]; then
   # Xcode 에 Apple ID 로 로그인해 폰에 한 번 설치한 적이 있으면 팀 번호가 인증서에 들어 있다.
