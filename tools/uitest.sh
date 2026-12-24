@@ -7,6 +7,8 @@ mkdir -p build shots/ui
 UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
 d=json.load(sys.stdin)["devices"]
 print([x["udid"] for k,v in sorted(d.items()) if "iOS" in k for x in v if x["name"].startswith("iPhone")][-1])')
+# 맥 자판이 연결된 것으로 잡히면 화면 자판이 안 뜬다. GitHub 맥에서만 바꾼다.
+[ -n "$CI" ] && defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
 (
   xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
   xcrun simctl spawn "$UDID" defaults write .GlobalPreferences AppleLanguages -array ko-KR

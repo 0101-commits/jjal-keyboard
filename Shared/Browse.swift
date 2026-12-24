@@ -145,7 +145,7 @@ final class Browse: ObservableObject {
 
     var mineNote: String? {
         if !mine.isEmpty { return nil }
-        if libraryEmpty { return "움짤 키보드 앱에서 움짤을 가져오면 여기에 보여요" }
+        if libraryEmpty { return canSend ? "움짤 키보드 앱에서 움짤을 가져오면 여기에 보여요" : "전체 접근을 켜면 보관함이 보여요" }
         return "「\(query)」 태그가 달린 움짤이 없어요"
     }
 

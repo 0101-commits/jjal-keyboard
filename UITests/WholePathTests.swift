@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// 사용자가 폰에서 하는 순서를 시뮬레이터에서 그대로 따라 한다. 실행은 tools/uitest.sh 로 한다.

@@ -214,7 +214,9 @@ struct KeyboardScreen: View {
             keys(rows[1]).padding(.horizontal, rows[1].count == 9 ? 16 : 0)
             HStack(spacing: 5) {
                 if typing.layer == .numbers {
-                    Key(symbol: "return", name: "줄바꿈", dark: true) { if typing.target == .host { typing.key("\n") } }.frame(width: 46)
+                    Key(symbol: "return", name: typing.target == .host ? "줄바꿈" : "찾기", dark: true) {
+                        typing.target == .host ? typing.key("\n") : typing.showGifs()
+                    }.frame(width: 46)
                 } else {
                     Key(symbol: typing.layer == .shift ? "shift.fill" : "shift", name: "쌍자음", dark: true) {
                         typing.layer = typing.layer == .shift ? .hangul : .shift
