@@ -20,9 +20,12 @@ final class GifPlayerView: UIImageView {
         image = nil
         guard let url else { return }
         loading = Task { [weak self] in
-            let got: Data? = url.isFileURL
-                ? try? Data(contentsOf: url, options: .mappedIfSafe)
-                : try? await Klipy.session.data(from: url).0
+            let got: Data?
+            if url.isFileURL {
+                got = try? Data(contentsOf: url, options: .mappedIfSafe)
+            } else {
+                got = try? await Klipy.session.data(from: url).0
+            }
             guard let self, !Task.isCancelled, self.source == url else { return }
             self.data = got
             self.start()
@@ -40,7 +43,7 @@ final class GifPlayerView: UIImageView {
         guard let data, window != nil else { return }
         turn += 1
         let mine = turn
-        let options = [kCGImageAnimationLoopCount: kCFNumberPositiveInfinity] as CFDictionary
+        let options = [kCGImageAnimationLoopCount: kCFNumberPositiveInfinity as CFNumber] as CFDictionary
         CGAnimateImageDataWithBlock(data as CFData, options) { [weak self] _, frame, end in
             guard let self, self.turn == mine else { end.pointee = true; return }
             self.image = UIImage(cgImage: frame)

@@ -31,7 +31,7 @@ final class Browse: ObservableObject {
     /// 움짤을 복사하거나 입력창에 넣는다. 됐으면 true
     private let send: (Shown, Data) async -> Bool
     private let doneNotice: String?
-    private var items: [LibraryItem] = []
+    private var items: [StoredGif] = []
     private var key = ""
     private var job: Task<Void, Never>?
     private var busy = false

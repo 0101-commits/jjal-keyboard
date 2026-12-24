@@ -23,7 +23,7 @@ struct SettingsView: View {
                     TextField("여기를 누르고 지구본 버튼으로 바꾸기", text: $trial, axis: .vertical).accessibilityIdentifier("trial")
                 } header: { Text("키보드 써 보기") }
                 Section {
-                    SecureField("KLIPY 키", text: $key).textContentType(.none).autocorrectionDisabled().textInputAutocapitalization(.never)
+                    SecureField("KLIPY 키", text: $key).textContentType(.oneTimeCode).autocorrectionDisabled().textInputAutocapitalization(.never)
                     Button(checking ? "확인하는 중" : "저장하고 확인") { saveKey() }.disabled(checking || key == lib.settings.klipyKey)
                     Link("KLIPY에서 키 받기", destination: URL(string: "https://partner.klipy.com")!)
                 } header: { Text("움짤 검색") } footer: {

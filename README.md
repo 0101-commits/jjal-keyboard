@@ -6,7 +6,7 @@
 
 1. SideStore 의 Sources 에서 + 를 누르고 아래 주소를 넣습니다.
    `https://github.com/0101-commits/jjal-keyboard/releases/download/latest/source.json`
-2. 「움짤 키보드」를 설치합니다. 앱 확장을 남길지 물으면 모두 남깁니다(Keep). 지우면 키보드와 iMessage 화면이 사라집니다.
+2. 「움짤 키보드」를 설치합니다. 「App Contains Extensions」 창이 뜨면 「Keep App Extensions (Register App ID for Each Extension)」를 누릅니다. 「Remove App Extensions」를 누르면 키보드와 iMessage 화면이 빠집니다.
 3. 아이폰 설정, 앱, 움짤 키보드, 키보드에서 「움짤 키보드」와 「전체 접근 허용」을 켭니다.
 4. 앱에서 움짤을 가져와 태그를 답니다.
 

@@ -69,7 +69,7 @@ struct DemoScreen: View {
     init(name: String, lib: Library) {
         self.name = name
         if name == "kb-found" || name == "messages" {
-            var s = Settings()
+            var s = AppSettings()
             s.klipyKey = "demo"
             try? lib.store.save(s)
         }

@@ -11,11 +11,11 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .light
-        browse = Browse(store: store, doneText: "복사됨", doneNotice: "입력창을 길게 눌러 붙여넣기") { _, data in
+        browse = Browse(store: store, doneText: "복사됨", doneNotice: "입력창을 길게 눌러 붙여넣기", send: { _, data in
             // 멈춘 사진으로 붙지 않도록 GIF 하나만 넣는다.
             UIPasteboard.general.setData(data, forPasteboardType: Gif.type)
             return UIPasteboard.general.contains(pasteboardTypes: [Gif.type])
-        }
+        })
         typing = Typing(browse: browse,
                         insert: { [weak self] in self?.textDocumentProxy.insertText($0) },
                         delete: { [weak self] in self?.textDocumentProxy.deleteBackward() })

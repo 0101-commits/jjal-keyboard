@@ -196,14 +196,18 @@ struct KeyboardScreen: View {
 
     // MARK: 글자 입력
 
-    private static let rows: [Typing.Layer: [[String]]] = [
-        .hangul: ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"].map { $0.map(String.init) },
-        .shift: ["ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"].map { $0.map(String.init) },
-        .numbers: ["1234567890", "-/:;()₩&@\"", ".,?!~^#"].map { $0.map(String.init) },
-    ]
+    private static func rows(_ layer: Typing.Layer) -> [[String]] {
+        let lines: [String]
+        switch layer {
+        case .hangul: lines = ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"]
+        case .shift: lines = ["ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"]
+        case .numbers: lines = ["1234567890", "-/:;()₩&@\"", ".,?!~^#"]
+        }
+        return lines.map { line in line.map { String($0) } }
+    }
 
     private var letters: some View {
-        let rows = Self.rows[typing.layer]!
+        let rows = Self.rows(typing.layer)
         return VStack(spacing: 7) {
             strip.frame(height: 56)
             keys(rows[0])
@@ -303,7 +307,6 @@ final class KeyControl: UIControl {
     var repeats = false
     var base = UIColor.white { didSet { backgroundColor = base } }
     let label = UILabel(), icon = UIImageView()
-    private var timer: Timer?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -335,17 +338,17 @@ final class KeyControl: UIControl {
     @objc private func down() {
         alpha = 0.55
         action()
-        guard repeats else { return }
-        timer?.invalidate()
-        timer = .scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
-            self?.timer = .scheduledTimer(withTimeInterval: 0.08, repeats: true) { _ in self?.action() }
-        }
+        if repeats { perform(#selector(again), with: nil, afterDelay: 0.45) }
+    }
+
+    @objc private func again() {
+        action()
+        perform(#selector(again), with: nil, afterDelay: 0.08)
     }
 
     @objc private func up() {
         alpha = 1
-        timer?.invalidate()
-        timer = nil
+        NSObject.cancelPreviousPerformRequests(withTarget: self)
     }
 
     override func willMove(toWindow w: UIWindow?) {

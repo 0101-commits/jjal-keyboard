@@ -22,11 +22,11 @@ struct JjalApp: App {
 /// 보관함 화면의 자료
 @MainActor
 final class Library: ObservableObject {
-    @Published private(set) var items: [LibraryItem] = []
+    @Published private(set) var items: [StoredGif] = []
     @Published private(set) var tags: [String] = []
     @Published private(set) var keyboard: KeyboardStatus?
     @Published private(set) var keyboardAdded = false
-    @Published var settings = Settings()
+    @Published var settings = AppSettings()
     @Published var alert: String?
 
     let store: LibraryStore

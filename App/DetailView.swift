@@ -10,7 +10,7 @@ struct DetailView: View {
     @State private var note: String?
     @State private var asking = false
 
-    private var item: LibraryItem? { lib.items.first { $0.id == id } }
+    private var item: StoredGif? { lib.items.first { $0.id == id } }
 
     var body: some View {
         NavigationStack {

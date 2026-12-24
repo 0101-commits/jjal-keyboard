@@ -53,7 +53,7 @@ struct GifGrid: UIViewRepresentable {
                 guard let self, let g = self.byID[id] else { return }
                 c.show(g, self.model.marks[id], done: self.model.doneText)
             }
-            source = .init(collectionView: v) { v, at, id in v.dequeueConfiguredReusableCell(using: cell, for: at, item: id) }
+            source = UICollectionViewDiffableDataSource<Part, String>(collectionView: v) { v, at, id in v.dequeueConfiguredReusableCell(using: cell, for: at, item: id) }
             let head = UICollectionView.SupplementaryRegistration<Header>(elementKind: UICollectionView.elementKindSectionHeader) { [weak self] h, _, at in
                 guard let self, let part = self.source.sectionIdentifier(for: at.section) else { return }
                 self.fill(h, part)

@@ -11,9 +11,9 @@ final class MessagesViewController: MSMessagesAppViewController {
         overrideUserInterfaceStyle = .light
         Self.emptyTemp()
         let store = Box.find().map { LibraryStore(root: $0.url, writer: .messages) }
-        browse = Browse(store: store, doneText: "삽입됨") { [weak self] _, data in
+        browse = Browse(store: store, doneText: "삽입됨", send: { [weak self] _, data in
             await self?.insert(data) ?? false
-        }
+        })
         let host = UIHostingController(rootView: MessagesScreen(browse: browse) { [weak self] in
             self?.requestPresentationStyle(.expanded)
         })

@@ -1,13 +1,13 @@
 import Foundation
 
-public struct LibraryItem: Codable, Identifiable, Hashable {
+public struct StoredGif: Codable, Identifiable, Hashable {
     public let id: String
     public var tags: [String]
     public let added: Date
     public let width: Int, height: Int, bytes: Int
 }
 
-public struct Settings: Codable, Equatable {
+public struct AppSettings: Codable, Equatable {
     public var klipyKey = ""
     public init() {}
 }
@@ -34,8 +34,8 @@ public enum ImportError: Error, Equatable, LocalizedError {
 
 /// 본체 앱, 키보드, iMessage 화면이 함께 읽는 보관함.
 /// library.json 은 본체 앱만 쓴다. 쓴 기록은 화면마다 다른 파일에 적어 서로 덮어쓰지 않는다.
-public final class LibraryStore {
-    public enum Writer: String, CaseIterable { case app, keyboard, messages }
+public final class LibraryStore: Sendable {
+    public enum Writer: String, CaseIterable, Sendable { case app, keyboard, messages }
 
     private struct Usage: Codable {
         var items: [String: Date] = [:]
@@ -60,18 +60,18 @@ public final class LibraryStore {
     // MARK: 읽기
 
     /// 최근에 쓴 것이 먼저, 쓴 적이 없으면 최근에 넣은 것이 먼저
-    public func items() throws -> [LibraryItem] {
+    public func items() throws -> [StoredGif] {
         let used = usage().items
         return try raw().sorted { (used[$0.id] ?? $0.added) > (used[$1.id] ?? $1.added) }
     }
 
-    public static func filter(_ items: [LibraryItem], _ query: String) -> [LibraryItem] {
+    public static func filter(_ items: [StoredGif], _ query: String) -> [StoredGif] {
         let q = Hangul.keys(query)
         return q.isEmpty ? items : items.filter { $0.tags.contains { Hangul.keys($0).contains(q) } }
     }
 
     /// 자주 쓰는 태그. 모자라면 기본 태그로 채운다.
-    public func topTags(_ items: [LibraryItem], count: Int = 5) -> [String] {
+    public func topTags(_ items: [StoredGif], count: Int = 5) -> [String] {
         let used = usage().tags
         var score: [String: Int] = [:]
         for t in items.flatMap(\.tags) { score[t, default: 0] += 1 }
@@ -83,7 +83,7 @@ public final class LibraryStore {
     // MARK: 보관함 고치기(본체 앱)
 
     @discardableResult
-    public func add(_ data: Data, tags: [String] = []) throws -> LibraryItem {
+    public func add(_ data: Data, tags: [String] = []) throws -> StoredGif {
         guard let info = Gif.info(data) else { throw ImportError.notGif }
         guard info.frames > 1 else { throw ImportError.still }
         guard data.count <= Self.maxBytes else { throw ImportError.tooBig }
@@ -92,7 +92,7 @@ public final class LibraryStore {
             throw ImportError.duplicate
         }
         guard let small = Gif.preview(data) else { throw ImportError.broken }
-        let item = LibraryItem(id: UUID().uuidString, tags: Self.clean(tags), added: Date(),
+        let item = StoredGif(id: UUID().uuidString, tags: Self.clean(tags), added: Date(),
                                width: info.width, height: info.height, bytes: data.count)
         try FileManager.default.createDirectory(at: gifs, withIntermediateDirectories: true)
         try data.write(to: original(item.id), options: .atomic)
@@ -133,15 +133,15 @@ public final class LibraryStore {
         try? save(u, name)
     }
 
-    public var settings: Settings { (try? load("settings.json")) ?? Settings() }
-    public func save(_ s: Settings) throws { try save(s, "settings.json") }
+    public var settings: AppSettings { (try? load("settings.json")) ?? AppSettings() }
+    public func save(_ s: AppSettings) throws { try save(s, "settings.json") }
 
     public var keyboardStatus: KeyboardStatus? { try? load("keyboard.json") }
     public func save(_ s: KeyboardStatus) { try? save(s, "keyboard.json") }
 
     // MARK: 파일
 
-    private func raw() throws -> [LibraryItem] {
+    private func raw() throws -> [StoredGif] {
         // 파일이 있는데 못 읽으면 오류로 알린다. 빈 목록으로 보고 덮어쓰면 보관함을 잃는다.
         FileManager.default.fileExists(atPath: root.appendingPathComponent("library.json").path) ? try load("library.json") : []
     }

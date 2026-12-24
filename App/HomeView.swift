@@ -10,12 +10,12 @@ struct HomeView: View {
     @State private var picked: [PhotosPickerItem] = []
     @State private var importing = false
     @State private var fresh: Fresh?
-    @State private var opened: LibraryItem?
+    @State private var opened: StoredGif?
     @State private var settings = false
 
     struct Fresh: Identifiable { let id = UUID(); let ids: [String]; let failed: [String] }
 
-    private var shown: [LibraryItem] { LibraryStore.filter(lib.items, query) }
+    private var shown: [StoredGif] { LibraryStore.filter(lib.items, query) }
 
     var body: some View {
         NavigationStack {
@@ -129,7 +129,7 @@ struct HomeView: View {
         }
     }
 
-    private func cell(_ i: LibraryItem) -> some View {
+    private func cell(_ i: StoredGif) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             GifPlayer(url: lib.store.preview(i.id)).frame(height: 110).clipShape(RoundedRectangle(cornerRadius: 9)).allowsHitTesting(false)
             Text(i.tags.isEmpty ? "+ 태그" : i.tags.joined(separator: ", "))
