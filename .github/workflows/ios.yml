@@ -1,0 +1,61 @@
+name: iOS
+# 검사 셋(규칙 시험, 화면 촬영, 진짜 키보드 입력)과 설치 파일을 함께 돌리고, main 이면 모두 통과한 뒤 릴리스에 올린다.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: core, run: "cd Core && swift test 2>&1 | tail -40; exit ${PIPESTATUS[0]}" }
+          - { name: shots, run: tools/shots.sh }
+          - { name: keyboard, run: tools/uitest.sh }
+          - { name: ipa, run: "tools/ipa.sh 0.1.${{ github.run_number }} ${{ github.run_number }}" }
+    name: ${{ matrix.name }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && matrix.name != 'core'
+        with:
+          name: ios-${{ matrix.name }}
+          path: |
+            shots
+            build/*.log
+            build/ipa/build.log
+            Jjal.ipa
+          retention-days: 14
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-ipa
+          path: got
+      - name: 릴리스에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTE: ${{ github.event.head_commit.message || '직접 실행' }}
+        run: |
+          mv "$(find got -name Jjal.ipa | head -1)" Jjal.ipa
+          python3 tools/source.py "0.1.${{ github.run_number }}" "${{ github.run_number }}" "$GITHUB_REPOSITORY" "$NOTE"
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "최신 설치 파일" --notes "서명하기 전의 앱 파일. 설치 방법은 README" --prerelease --target "$GITHUB_SHA"
+          gh release upload latest Jjal.ipa source.json --clobber

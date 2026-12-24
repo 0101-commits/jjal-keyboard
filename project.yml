@@ -1,0 +1,103 @@
+# XcodeGen 설정. 맥에서 ./setup.sh 를 실행하면 Jjal.xcodeproj 가 만들어진다(.xcodeproj 는 저장소에 두지 않는다).
+name: Jjal
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: ko
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+packages:
+  JjalCore:
+    path: Core
+targets:
+  Jjal:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: JjalCore
+      - target: JjalKeyboard
+      - target: JjalMessages
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: 움짤 키보드
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Light
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSPhotoLibraryAddUsageDescription: 고른 움짤을 사진 앱에 저장할 때 써요.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ecom0101.jjal
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Config/Box.entitlements
+    scheme:
+      testTargets: [JjalUITests]
+  JjalKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, {path: Shared, excludes: [MessagesScreen.swift]}]
+    dependencies:
+      - package: JjalCore
+    info:
+      path: Generated/Keyboard-Info.plist
+      properties:
+        CFBundleDisplayName: 움짤 키보드
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: ko-KR
+            RequestsOpenAccess: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ecom0101.jjal.keyboard
+        CODE_SIGN_ENTITLEMENTS: Config/Box.entitlements
+        APPLICATION_EXTENSION_API_ONLY: true
+  JjalMessages:
+    type: app-extension.messages
+    platform: iOS
+    sources: [Messages, {path: Shared, excludes: [KeyboardScreen.swift]}]
+    dependencies:
+      - package: JjalCore
+    info:
+      path: Generated/Messages-Info.plist
+      properties:
+        CFBundleDisplayName: 움짤
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.message-payload-provider
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessagesViewController
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ecom0101.jjal.messages
+        ASSETCATALOG_COMPILER_APPICON_NAME: iMessage App Icon
+        CODE_SIGN_ENTITLEMENTS: Config/Box.entitlements
+        APPLICATION_EXTENSION_API_ONLY: true
+  JjalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Jjal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ecom0101.jjal.uitests
+        GENERATE_INFOPLIST_FILE: YES
