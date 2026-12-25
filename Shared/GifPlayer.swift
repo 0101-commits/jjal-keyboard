@@ -24,7 +24,7 @@ final class GifPlayerView: UIImageView {
             if url.isFileURL {
                 got = try? Data(contentsOf: url, options: .mappedIfSafe)
             } else {
-                got = try? await Klipy.session.data(from: url).0
+                got = try? await Klipy.file(url)
             }
             guard let self, !Task.isCancelled, self.source == url else { return }
             self.data = got
