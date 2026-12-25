@@ -83,8 +83,37 @@ public struct Klipy {
         return page.data.compactMap(\.item).compactMap { i in
             let f = i.file
             guard let small = f.sm?.gif ?? f.xs?.gif ?? f.md?.gif, let full = f.md?.gif ?? f.hd?.gif ?? f.sm?.gif,
-                  seen.insert(i.slug).inserted else { return nil }
+                  isWeb(small.url), isWeb(full.url), seen.insert(i.slug).inserted else { return nil }
             return KlipyGif(id: i.slug, title: i.title ?? "", preview: small.url, full: full.url)
         }
+    }
+
+    /// 받은 주소는 https 만 쓴다. 폰 안의 파일 주소는 받지 않는다.
+    static func isWeb(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" && url.host?.isEmpty == false }
+
+    /// 움짤 파일 받기. 보관함과 같은 크기까지만 받는다. 키보드는 메모리가 작아 큰 파일이 오면 꺼진다.
+    public static func file(_ url: URL, limit: Int = LibraryStore.maxBytes, session: URLSession = Klipy.session) async throws -> Data {
+        guard isWeb(url) else { throw KlipyError.server }
+        let (bytes, res) = try await session.bytes(from: url)
+        let size = res.expectedContentLength // 모르면 -1
+        guard (res as? HTTPURLResponse)?.statusCode == 200, size <= Int64(limit) else {
+            bytes.task.cancel()
+            throw KlipyError.server
+        }
+        var got = Data(), part = [UInt8]()
+        got.reserveCapacity(max(0, Int(size)))
+        for try await b in bytes {
+            part.append(b)
+            if part.count < 65_536 { continue }
+            got.append(contentsOf: part)
+            part.removeAll(keepingCapacity: true)
+            if got.count > limit { break }
+        }
+        got.append(contentsOf: part)
+        guard got.count <= limit else {
+            bytes.task.cancel()
+            throw KlipyError.server
+        }
+        return got
     }
 }
