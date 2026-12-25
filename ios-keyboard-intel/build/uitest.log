@@ -1,0 +1,33 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Jjal.xcodeproj -scheme Jjal -destination id=C64CD6DE-06DF-4E9D-9CE0-084F51672E89 -derivedDataPath build/ui -resultBundlePath build/ui.xcresult -parallel-testing-enabled NO test-without-building
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  JjalCore: /Users/runner/work/jjal-keyboard/jjal-keyboard/Core
+
+Writing result bundle at path:
+	/Users/runner/work/jjal-keyboard/jjal-keyboard/build/ui.xcresult
+
+2026-12-25 07:28:05.580092+0000 JjalUITests-Runner[16642:55697] [Default] Running tests...
+2026-12-25 07:28:05.707232+0000 JjalUITests-Runner[16642:56576] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 07:28:05.749763+0000 JjalUITests-Runner[16642:56577] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-25 07:29:15.040688+0000 JjalUITests-Runner[16642:55697] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/jjal-keyboard/jjal-keyboard/build/ui.xcresult
+
+2026-12-25 07:32:18.152 xcodebuild[12947:46020] [MT] IDETestOperationsObserverDebug: 336.023 elapsed -- Testing started completed.
+2026-12-25 07:32:18.153 xcodebuild[12947:46020] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-25 07:32:18.153 xcodebuild[12947:46020] [MT] IDETestOperationsObserverDebug: 336.023 sec, +336.021 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/jjal-keyboard/jjal-keyboard/build/ui.xcresult
+
+Testing failed:
+	JjalUITests-Runner (16642) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started

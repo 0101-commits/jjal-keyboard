@@ -1,0 +1,58 @@
+Building for debugging...
+[0/7] /Users/runner/work/jjal-keyboard/jjal-keyboard/Core/.build/x86_64-apple-macosx/debug/JjalCorePackageTests.derived/runner.swift
+[1/7] Write sources
+[4/7] Write swift-version-7974D3F7F03D5E95.txt
+[6/12] Compiling JjalCore Klipy.swift
+[7/12] Compiling JjalCore Hangul.swift
+[8/12] Compiling JjalCore Box.swift
+[9/12] Compiling JjalCore Gif.swift
+[10/12] Emitting module JjalCore
+[11/13] Compiling JjalCore Library.swift
+[12/15] Compiling JjalCoreTests CoreTests.swift
+[13/15] Emitting module JjalCoreTests
+[14/17] Emitting module JjalCorePackageTests
+[15/17] Compiling JjalCorePackageTests runner.swift
+[15/17] Write Objects.LinkFileList
+[16/17] Linking JjalCorePackageTests
+Build complete! (49.58s)
+Test Suite 'All tests' started at 2026-12-25 06:01:50.514.
+Test Suite 'JjalCorePackageTests.xctest' started at 2026-12-25 06:01:50.519.
+Test Suite 'HangulTests' started at 2026-12-25 06:01:50.519.
+Test Case '-[JjalCoreTests.HangulTests testDeleteOneJamoAtATime]' started.
+Test Case '-[JjalCoreTests.HangulTests testDeleteOneJamoAtATime]' passed (0.004 seconds).
+Test Case '-[JjalCoreTests.HangulTests testEverySyllable]' started.
+Test Case '-[JjalCoreTests.HangulTests testEverySyllable]' passed (0.502 seconds).
+Test Case '-[JjalCoreTests.HangulTests testWords]' started.
+Test Case '-[JjalCoreTests.HangulTests testWords]' passed (0.003 seconds).
+Test Suite 'HangulTests' passed at 2026-12-25 06:01:51.030.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.509 (0.511) seconds
+Test Suite 'LibraryTests' started at 2026-12-25 06:01:51.030.
+Test Case '-[JjalCoreTests.LibraryTests testAddFindUse]' started.
+Test Case '-[JjalCoreTests.LibraryTests testAddFindUse]' passed (0.324 seconds).
+Test Case '-[JjalCoreTests.LibraryTests testDefaultTagsAndBrokenFile]' started.
+Test Case '-[JjalCoreTests.LibraryTests testDefaultTagsAndBrokenFile]' passed (0.046 seconds).
+Test Case '-[JjalCoreTests.LibraryTests testKeyStaysOutOfPhoneBackups]' started.
+Test Case '-[JjalCoreTests.LibraryTests testKeyStaysOutOfPhoneBackups]' passed (0.184 seconds).
+Test Case '-[JjalCoreTests.LibraryTests testRefuses]' started.
+Test Case '-[JjalCoreTests.LibraryTests testRefuses]' passed (0.011 seconds).
+Test Suite 'LibraryTests' passed at 2026-12-25 06:01:51.596.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.565 (0.566) seconds
+Test Suite 'OutsideTests' started at 2026-12-25 06:01:51.596.
+Test Case '-[JjalCoreTests.OutsideTests testGroupFromProfile]' started.
+Test Case '-[JjalCoreTests.OutsideTests testGroupFromProfile]' passed (0.001 seconds).
+Test Case '-[JjalCoreTests.OutsideTests testKlipy]' started.
+Test Case '-[JjalCoreTests.OutsideTests testKlipy]' passed (0.002 seconds).
+Test Case '-[JjalCoreTests.OutsideTests testKlipyFileStopsAtTheLimit]' started.
+Test Case '-[JjalCoreTests.OutsideTests testKlipyFileStopsAtTheLimit]' passed (0.297 seconds).
+Test Case '-[JjalCoreTests.OutsideTests testKlipyTakesOnlyWebAddresses]' started.
+Test Case '-[JjalCoreTests.OutsideTests testKlipyTakesOnlyWebAddresses]' passed (0.001 seconds).
+Test Suite 'OutsideTests' passed at 2026-12-25 06:01:51.899.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.301 (0.303) seconds
+Test Suite 'JjalCorePackageTests.xctest' passed at 2026-12-25 06:01:51.899.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.376 (1.380) seconds
+Test Suite 'All tests' passed at 2026-12-25 06:01:51.899.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.376 (1.385) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: x86_64-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
