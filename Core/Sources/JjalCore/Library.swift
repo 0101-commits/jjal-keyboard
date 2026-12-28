@@ -134,7 +134,14 @@ public final class LibraryStore: Sendable {
     }
 
     public var settings: AppSettings { (try? load("settings.json")) ?? AppSettings() }
-    public func save(_ s: AppSettings) throws { try save(s, "settings.json") }
+    /// KLIPY 키가 들어 있어 폰 백업에 넣지 않는다. 저장할 때마다 파일이 새로 생기므로 매번 표시한다.
+    public func save(_ s: AppSettings) throws {
+        try save(s, "settings.json")
+        var file = root.appendingPathComponent("settings.json")
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? file.setResourceValues(values)
+    }
 
     public var keyboardStatus: KeyboardStatus? { try? load("keyboard.json") }
     public func save(_ s: KeyboardStatus) { try? save(s, "keyboard.json") }

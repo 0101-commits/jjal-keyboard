@@ -113,10 +113,8 @@ final class Browse: ObservableObject {
             let data: Data?
             if g.full.isFileURL {
                 data = try? Data(contentsOf: g.full, options: .mappedIfSafe)
-            } else if let (d, r) = try? await Klipy.session.data(from: g.full), (r as? HTTPURLResponse)?.statusCode == 200 {
-                data = d
             } else {
-                data = nil
+                data = try? await Klipy.file(g.full)
             }
             var ok = false
             if let data, Gif.info(data) != nil { ok = await send(g, data) }

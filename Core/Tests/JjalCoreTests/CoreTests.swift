@@ -89,6 +89,24 @@ final class LibraryTests: XCTestCase {
         fails(g, .duplicate)
     }
 
+    /// 설정 파일에는 KLIPY 키가 있다. 두 번째 저장은 파일을 새로 만드니 그때도 표시가 남아야 한다.
+    func testKeyStaysOutOfPhoneBackups() throws {
+        let s = LibraryStore(root: root, writer: .app)
+        func leftOut(_ name: String) throws -> Bool? {
+            try URL(fileURLWithPath: root.appendingPathComponent(name).path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+        }
+        for key in ["k1", "k2"] {
+            var a = AppSettings()
+            a.klipyKey = key
+            try s.save(a)
+            XCTAssertEqual(try leftOut("settings.json"), true)
+            XCTAssertEqual(s.settings.klipyKey, key)
+        }
+        // 다른 파일은 그대로 백업한다
+        try s.add(gif(2))
+        XCTAssertEqual(try leftOut("library.json"), false)
+    }
+
     func testDefaultTagsAndBrokenFile() throws {
         let s = LibraryStore(root: root, writer: .app)
         XCTAssertEqual(s.topTags([]), LibraryStore.defaultTags)
@@ -131,4 +149,61 @@ final class OutsideTests: XCTestCase {
         XCTAssertNil(Klipy(key: "a/b?").searchURL("퇴근"))
         XCTAssertEqual(Klipy(key: "k1").searchURL("퇴근")?.path, "/api/v1/k1/gifs/search")
     }
+
+    /// 폰 안의 파일이나 암호화하지 않은 주소가 섞여 오면 버린다.
+    func testKlipyTakesOnlyWebAddresses() throws {
+        func found(_ small: String, _ full: String) throws -> Int {
+            let json = #"{"result":true,"data":{"data":[{"slug":"a","file":{"sm":{"gif":{"url":"\#(small)"}},"md":{"gif":{"url":"\#(full)"}}}}]}}"#
+            return try Klipy.parse(Data(json.utf8), status: 200).count
+        }
+        XCTAssertEqual(try found("https://s/a.gif", "HTTPS://s/b.gif"), 1)
+        for bad in ["file:///private/var/mobile/secret.gif", "http://s/a.gif", "data:image/gif;base64,R0lG", "a.gif", "https:///a.gif"] {
+            XCTAssertEqual(try found(bad, "https://s/b.gif"), 0, bad)
+            XCTAssertEqual(try found("https://s/a.gif", bad), 0, bad)
+        }
+    }
+
+    func testKlipyFileStopsAtTheLimit() async throws {
+        let c = URLSessionConfiguration.ephemeral
+        c.protocolClasses = [StubServer.self]
+        let session = URLSession(configuration: c)
+        let url = URL(string: "https://s/a.gif")!
+        func get(_ status: Int, _ headers: [String: String], _ count: Int, from: URL? = nil, limit: Int = 100) async -> Int? {
+            StubServer.reply = (status, headers, Data((0..<count).map { UInt8(truncatingIfNeeded: $0) }))
+            let d = try? await Klipy.file(from ?? url, limit: limit, session: session)
+            if let d { XCTAssertEqual(d, StubServer.reply.body) }
+            return d?.count
+        }
+        var got = await get(200, ["Content-Length": "100"], 100)
+        XCTAssertEqual(got, 100)
+        got = await get(200, [:], 100)
+        XCTAssertEqual(got, 100)
+        got = await get(200, ["Content-Length": "101"], 101)
+        XCTAssertNil(got, "크기를 알려 준 큰 파일")
+        got = await get(200, [:], 101)
+        XCTAssertNil(got, "크기를 알려 주지 않은 큰 파일")
+        got = await get(200, [:], 200_000, limit: 200_000)
+        XCTAssertEqual(got, 200_000)
+        got = await get(200, [:], 200_001, limit: 200_000)
+        XCTAssertNil(got, "조금 넘는 파일")
+        got = await get(404, [:], 10)
+        XCTAssertNil(got, "없는 파일")
+        got = await get(200, [:], 10, from: URL(string: "file:///etc/hosts")!)
+        XCTAssertNil(got, "폰 안의 파일")
+    }
+}
+
+/// 정해 둔 답을 돌려주는 가짜 서버
+final class StubServer: URLProtocol {
+    static var reply: (status: Int, headers: [String: String], body: Data) = (200, [:], Data())
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let r = Self.reply
+        let head = HTTPURLResponse(url: request.url!, statusCode: r.status, httpVersion: "HTTP/1.1", headerFields: r.headers)!
+        client?.urlProtocol(self, didReceive: head, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: r.body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }
