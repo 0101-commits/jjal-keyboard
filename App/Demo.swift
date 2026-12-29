@@ -76,7 +76,11 @@ struct DemoScreen: View {
         let field = Field()
         let b = Browse(store: lib.store, doneText: name == "messages" ? "삽입됨" : "복사됨",
                        doneNotice: name == "messages" ? nil : "입력창을 길게 눌러 붙여넣기",
-                       search: { _, _ in Demo.found() }, send: { _, _ in true })
+                       search: { _, _ in Demo.found() }, send: { g, _ in
+                           // 화면 시험(test0)이 무엇을 골랐는지 읽는다. 다른 견본 화면의 입력칸은 비워 둔다.
+                           if name == "kb-gifs" { field.text += field.text.isEmpty ? g.label : " / " + g.label }
+                           return true
+                       })
         let t = Typing(browse: b, insert: { field.text += $0 }, delete: { _ = field.text.popLast() })
         _browse = StateObject(wrappedValue: b)
         _typing = StateObject(wrappedValue: t)
@@ -89,7 +93,7 @@ struct DemoScreen: View {
                 Text("오늘도 야근이야?").padding(12).background(Theme.board, in: RoundedRectangle(cornerRadius: 16))
                 Spacer()
                 Text(field.text.isEmpty ? " " : field.text).frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(9).overlay(Capsule().stroke(Theme.line))
+                    .padding(9).overlay(Capsule().stroke(Theme.line)).accessibilityIdentifier("typed")
             }
             .padding()
             if name == "messages" {

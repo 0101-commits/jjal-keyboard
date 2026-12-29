@@ -20,16 +20,21 @@ struct GifGrid: UIViewRepresentable {
 
     func updateUIView(_ v: UICollectionView, context: Context) { context.coordinator.update() }
 
+    /// 한 줄에 세 칸. `repeatingSubitem` 은 칸 너비를 나눠 주지 않는다. 줄 전체 너비로 적으면 첫 칸만 보이고 둘째, 셋째는 화면 밖으로 밀려 누를 수 없다.
     private static func layout(_ height: CGFloat) -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { _, _ in
-            let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .fractionalHeight(1)))
+        let columns = 3, gap: CGFloat = 7, side: CGFloat = 3
+        return UICollectionViewCompositionalLayout { _, around in
+            let room = around.container.effectiveContentSize.width - side * 2 - gap * CGFloat(columns - 1)
+            let scale = max(around.traitCollection.displayScale, 1)
+            let width = max((room / CGFloat(columns) * scale).rounded(.down) / scale, 1)
+            let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .absolute(width), heightDimension: .fractionalHeight(1)))
             let group = NSCollectionLayoutGroup.horizontal(
                 layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .absolute(height)),
-                repeatingSubitem: item, count: 3)
-            group.interItemSpacing = .fixed(7)
+                repeatingSubitem: item, count: columns)
+            group.interItemSpacing = .fixed(gap)
             let s = NSCollectionLayoutSection(group: group)
-            s.interGroupSpacing = 7
-            s.contentInsets = .init(top: 2, leading: 3, bottom: 8, trailing: 3)
+            s.interGroupSpacing = gap
+            s.contentInsets = .init(top: 2, leading: side, bottom: 8, trailing: side)
             s.boundarySupplementaryItems = [.init(
                 layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(22)),
                 elementKind: UICollectionView.elementKindSectionHeader, alignment: .top)]
