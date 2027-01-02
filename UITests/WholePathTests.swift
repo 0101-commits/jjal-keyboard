@@ -48,6 +48,24 @@ final class WholePathTests: XCTestCase {
         shot("0-1 여섯째까지 고름")
     }
 
+    /// 지구본은 움짤판과 글자판에서 같은 자리(왼쪽에서 둘째)에 있다. 판을 바꿔도 손가락이 찾아가지 않게.
+    func test0_GlobeStaysInPlace() {
+        app.launchArguments = ["-demo", "YES", "-screen", "kb-gifs"]
+        start(app)
+        let globe = any("다음 키보드")
+        XCTAssertTrue(globe.waitForExistence(timeout: 40))
+        sleep(1)
+        let onGifs = globe.frame
+        XCTAssertGreaterThan(onGifs.minX, any("가나다").frame.minX, "지구본이 첫째 자리에 있다: \(onGifs)")
+        any("가나다").tap()
+        XCTAssertTrue(any("움짤 보기").waitForExistence(timeout: 10))
+        sleep(1)
+        let onLetters = globe.frame
+        XCTAssertEqual(onGifs.minX, onLetters.minX, accuracy: 1, "판마다 지구본 자리가 다르다: \(onGifs) \(onLetters)")
+        XCTAssertEqual(onGifs.width, onLetters.width, accuracy: 1)
+        shot("0-2 지구본 자리")
+    }
+
     /// 이름 차례대로 돈다: 가져오기 → 키보드 켜기 → 입력과 복사 → iMessage
     func test1_ImportFromPhotos() {
         start(app)
