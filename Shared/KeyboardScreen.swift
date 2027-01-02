@@ -167,9 +167,10 @@ struct KeyboardScreen: View {
                     .accessibilityIdentifier("notice")
             }
             if !howTo || browse.canSend { GifGrid(model: browse) } else { Spacer(minLength: 0) }
-            HStack(spacing: 6) {
-                if let globe { globe.frame(width: 48) }
-                Key("가나다", dark: true) { typing.open(.host) }.frame(width: 72)
+            // 지구본은 글자판과 같은 자리(왼쪽에서 둘째). 첫 글쇠 너비와 사이도 글자판과 같아야 자리가 어긋나지 않는다
+            HStack(spacing: 5) {
+                Key("가나다", dark: true) { typing.open(.host) }.frame(width: 58)
+                if let globe { globe.frame(width: 44) }
                 Key("띄어쓰기") { typing.key(" ") }
                 Key(symbol: "delete.left", name: "지우기", dark: true, repeats: true) { typing.backspace() }.frame(width: 56)
             }

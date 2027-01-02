@@ -202,13 +202,10 @@ struct TagEditor: View {
                 TextField("새 태그", text: $text).onSubmit(add).submitLabel(.done).autocorrectionDisabled()
                 Button("추가", action: add).disabled(LibraryStore.clean([text]).isEmpty)
             }
-            let rest = suggestions.filter { !tags.contains($0) }
-            if !rest.isEmpty {
+            if !suggestions.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(rest, id: \.self) { t in
-                            Button(t) { tags.append(t) }.buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
-                        }
+                    HStack(spacing: 8) {
+                        ForEach(suggestions, id: \.self) { t in SuggestedTag(text: t, on: tags.contains(t)) { toggle(t) } }
                     }
                 }
             }
@@ -218,5 +215,31 @@ struct TagEditor: View {
     private func add() {
         tags = LibraryStore.clean(tags + text.components(separatedBy: ","))
         text = ""
+    }
+
+    private func toggle(_ t: String) {
+        if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
+    }
+}
+
+/// 제안 태그. 붙이기 전에는 앞에 「+」, 붙이면 「+」가 사라지고 색이 채워진다.
+struct SuggestedTag: View {
+    let text: String
+    let on: Bool
+    let tap: () -> Void
+    var body: some View {
+        Button(action: tap) {
+            Text(on ? text : "+ \(text)").font(.system(size: 14, weight: .medium)).lineLimit(1)
+                .padding(.horizontal, 12).frame(height: 30)
+                .foregroundStyle(on ? .white : Theme.blue)
+                .background(on ? Theme.blue : .clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(Theme.blue.opacity(on ? 0 : 0.35)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("suggested-\(text)")
+        .accessibilityLabel(text)
+        .accessibilityHint(on ? "태그 빼기" : "태그 붙이기")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

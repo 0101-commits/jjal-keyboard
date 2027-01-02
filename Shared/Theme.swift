@@ -34,7 +34,7 @@ struct ChipRow: View {
     let tap: (String) -> Void
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) { ForEach(tags, id: \.self) { t in Chip(text: t, on: t == picked) { tap(t) } } }
+            HStack(spacing: 8) { ForEach(tags, id: \.self) { t in Chip(text: t, on: t == picked) { tap(t) } } }
         }
         .frame(height: 30)
     }
