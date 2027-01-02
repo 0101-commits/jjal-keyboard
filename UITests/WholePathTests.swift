@@ -21,6 +21,33 @@ final class WholePathTests: XCTestCase {
         super.record(issue)
     }
 
+    /// 움짤은 한 줄에 셋씩 화면 안에 다 들어오고, 여섯 개를 하나씩 모두 고를 수 있다. 견본 화면이라 사진 앱이 없어도 된다.
+    func test0_PickEveryGif() {
+        app.launchArguments = ["-demo", "YES", "-screen", "kb-gifs"]
+        start(app)
+        let gifs = app.cells.matching(identifier: "mine")
+        XCTAssertTrue(gifs.element(boundBy: 5).waitForExistence(timeout: 40))
+        sleep(2)
+        shot("0-0 움짤 세 칸")
+        let screen = app.windows.firstMatch.frame
+        let frames = (0..<6).map { gifs.element(boundBy: $0).frame }
+        for (i, f) in frames.enumerated() {
+            XCTAssertTrue(screen.minX <= f.minX && f.maxX <= screen.maxX, "\(i + 1)번째 움짤이 화면 밖에 있다: \(f)")
+        }
+        XCTAssertEqual(Set(frames.map { Int($0.minX) }).count, 3, "한 줄에 세 칸이어야 한다: \(frames)")
+        let typed = app.staticTexts["typed"].firstMatch
+        var names: [String] = []
+        for i in 0..<6 {
+            let g = gifs.element(boundBy: i)
+            XCTAssertTrue(g.isHittable, "\(i + 1)번째 움짤을 누를 수 없다")
+            names.append(g.label)
+            g.tap()
+            let picked = expectation(for: NSPredicate(format: "label == %@", names.joined(separator: " / ")), evaluatedWith: typed)
+            wait(for: [picked], timeout: 10)
+        }
+        shot("0-1 여섯째까지 고름")
+    }
+
     /// 이름 차례대로 돈다: 가져오기 → 키보드 켜기 → 입력과 복사 → iMessage
     func test1_ImportFromPhotos() {
         start(app)
