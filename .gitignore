@@ -8,3 +8,4 @@ build/
 shots/
 *.ipa
 .DS_Store
+.omc/
