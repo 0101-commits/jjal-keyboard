@@ -237,6 +237,7 @@ struct SuggestedTag: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("suggested-\(text)")
         .accessibilityLabel(text)
         .accessibilityHint(on ? "태그 빼기" : "태그 붙이기")
         .accessibilityAddTraits(on ? .isSelected : [])

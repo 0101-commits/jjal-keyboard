@@ -66,6 +66,24 @@ final class WholePathTests: XCTestCase {
         shot("0-2 지구본 자리")
     }
 
+    /// 제안 태그는 누르면 붙고 골라진 모습이 되며, 다시 누르면 빠진다. 줄에서 사라지지 않는다.
+    func test0_SuggestedTagToggles() {
+        app.launchArguments = ["-demo", "YES", "-screen", "detail"]
+        start(app)
+        let tag = app.buttons["suggested-미안"].firstMatch
+        XCTAssertTrue(tag.waitForExistence(timeout: 40))
+        sleep(1)
+        XCTAssertFalse(tag.isSelected, "붙이기 전인데 골라진 모습이다")
+        tag.tap()
+        let minus = app.buttons["미안 태그 빼기"].firstMatch
+        XCTAssertTrue(minus.waitForExistence(timeout: 10), "누른 태그가 목록에 붙지 않았다")
+        XCTAssertTrue(tag.isSelected, "붙인 뒤에도 골라진 모습이 아니다")
+        shot("0-3 제안 태그 붙임")
+        tag.tap()
+        wait(for: [expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: minus)], timeout: 10)
+        XCTAssertFalse(tag.isSelected)
+    }
+
     /// 이름 차례대로 돈다: 가져오기 → 키보드 켜기 → 입력과 복사 → iMessage
     func test1_ImportFromPhotos() {
         start(app)
